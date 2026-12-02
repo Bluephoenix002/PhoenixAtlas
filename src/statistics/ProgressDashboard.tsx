@@ -730,97 +730,94 @@ export const ProgressDashboard: React.FC<ProgressDashboardProps> = ({
 
   return (
     <div className="w-full h-full flex flex-col bg-slate-950 text-slate-100 select-none overflow-hidden">
-      {/* Compact Header with Key Summary Strip + 3 Focused Sub-Tabs */}
-      <div className="px-4 pt-3 pb-2.5 border-b border-slate-800/90 bg-slate-900/95 shrink-0 space-y-2.5">
-        <div className="flex flex-wrap items-center justify-between gap-2.5">
+      {/* Compact Header with Key Summary Strip + Connected Sub-Tabs */}
+      <div className="px-5 sm:px-6 pt-4 pb-3.5 border-b border-slate-800 bg-slate-900 shrink-0 space-y-3.5">
+        <div className="flex flex-wrap items-baseline justify-between gap-3">
           <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-base sm:text-lg font-bold text-white tracking-tight">
-                Mastery &amp; Progress
-              </h1>
-              <span className="hidden sm:inline-flex items-center gap-2 text-[10px] font-mono text-slate-400 bg-slate-950 px-2 py-0.5 rounded-lg border border-slate-800">
-                <span className="text-cyan-300">● 100% Plat</span>
-                <span className="text-amber-300">● 80% Gold</span>
-                <span className="text-slate-300">● 50% Silv</span>
-                <span className="text-orange-400">● 20% Brnz</span>
-              </span>
-            </div>
-            <p className="text-xs text-slate-400">
-              {masteredCountriesCount} / {countriesWithActiveCategory.length} countries at 100% Platinum ·{' '}
+            <h1 className="atlas-heading text-slate-100">
+              Mastery and progress
+            </h1>
+            <p className="atlas-sm text-slate-400 tabular-nums mt-0.5">
+              {masteredCountriesCount} of {countriesWithActiveCategory.length} countries at 100% Platinum ·{' '}
               {inProgressCountriesCount} in progress
             </p>
           </div>
 
-          {/* Compact 4-Metric Pill Bar */}
-          <div className="flex items-center gap-3 bg-slate-950 px-3 py-1.5 rounded-xl border border-slate-800 text-xs font-mono tabular-nums">
-            <div className="flex items-center gap-1 text-cyan-300" title="Overall World Mastery">
-              <Trophy className="w-3.5 h-3.5" />
-              <span className="font-bold">{overallMastery}%</span>
+          {/* Clean 4-Metric Summary Line (Tabular numerals, no cramped box soup) */}
+          <div className="flex items-center gap-4 atlas-sm tabular-nums text-slate-300">
+            <div className="flex items-center gap-1.5 text-sky-400" title="Overall world mastery">
+              <Trophy className="w-4 h-4" />
+              <span className="font-semibold">{overallMastery}%</span>
             </div>
-            <span className="text-slate-700">|</span>
-            <div className="flex items-center gap-1 text-sky-400" title="Overall Question Accuracy">
-              <Target className="w-3.5 h-3.5" />
-              <span className="font-bold">{accuracy}%</span>
+            <div className="flex items-center gap-1.5 text-slate-200" title="Overall question accuracy">
+              <Target className="w-4 h-4 text-sky-400" />
+              <span className="font-semibold">{accuracy}%</span>
             </div>
-            <span className="text-slate-700">|</span>
-            <div className="flex items-center gap-1 text-slate-200" title="Total Quizzes Completed">
-              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-              <span className="font-bold">{allAttempts.length}</span>
+            <div className="flex items-center gap-1.5 text-slate-200" title="Total quizzes completed">
+              <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+              <span className="font-semibold">{allAttempts.length}</span>
             </div>
-            <span className="text-slate-700">|</span>
-            <div className="flex items-center gap-1 text-amber-400" title="Active Streak">
-              <Flame className="w-3.5 h-3.5" />
-              <span className="font-bold">{stats.streakDays}d</span>
+            <div className="flex items-center gap-1.5 text-amber-400" title="Active streak">
+              <Flame className="w-4 h-4" />
+              <span className="font-semibold">{stats.streakDays}d</span>
             </div>
           </div>
         </div>
 
-        {/* 3 Sub-Tabs Switcher */}
+        {/* Connected Segmented Sub-Tab Control */}
         <div className="flex items-center justify-between gap-2 overflow-x-auto no-scrollbar">
-          <div className="flex items-center gap-1.5">
+          <div
+            role="tablist"
+            aria-label="Progress sections"
+            className="inline-flex items-center gap-0.5 p-1 rounded-lg bg-slate-950 border border-slate-800"
+          >
             <button
+              type="button"
+              role="tab"
+              aria-selected={activeSubTab === 'countries'}
               onClick={() => {
                 sounds.playTap();
                 setActiveSubTab('countries');
               }}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-colors whitespace-nowrap ${
+              className={`px-3.5 py-1.5 rounded-md atlas-sm font-semibold transition-colors duration-150 whitespace-nowrap cursor-pointer ${
                 activeSubTab === 'countries'
-                  ? 'bg-sky-600 text-white shadow'
-                  : 'bg-slate-950 text-slate-400 hover:text-white border border-slate-800'
+                  ? 'bg-sky-600 text-white'
+                  : 'text-slate-400 hover:text-slate-100'
               }`}
             >
-              Country Mastery ({countriesWithActiveCategory.length})
+              Country mastery ({countriesWithActiveCategory.length})
             </button>
             <button
+              type="button"
+              role="tab"
+              aria-selected={activeSubTab === 'records'}
               onClick={() => {
                 sounds.playTap();
                 setActiveSubTab('records');
               }}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-colors whitespace-nowrap ${
+              className={`px-3.5 py-1.5 rounded-md atlas-sm font-semibold transition-colors duration-150 whitespace-nowrap cursor-pointer ${
                 activeSubTab === 'records'
-                  ? 'bg-sky-600 text-white shadow'
-                  : 'bg-slate-950 text-slate-400 hover:text-white border border-slate-800'
+                  ? 'bg-sky-600 text-white'
+                  : 'text-slate-400 hover:text-slate-100'
               }`}
             >
-              Leaderboard &amp; Daily ({allPersonalBests.length})
+              Leaderboard and daily ({allPersonalBests.length})
             </button>
             <button
+              type="button"
+              role="tab"
+              aria-selected={activeSubTab === 'revision'}
               onClick={() => {
                 sounds.playTap();
                 setActiveSubTab('revision');
               }}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-colors whitespace-nowrap flex items-center gap-1.5 ${
+              className={`px-3.5 py-1.5 rounded-md atlas-sm font-semibold transition-colors duration-150 whitespace-nowrap cursor-pointer ${
                 activeSubTab === 'revision'
-                  ? 'bg-sky-600 text-white shadow'
-                  : 'bg-slate-950 text-slate-400 hover:text-white border border-slate-800'
+                  ? 'bg-sky-600 text-white'
+                  : 'text-slate-400 hover:text-slate-100'
               }`}
             >
-              <span>Missed &amp; Backup</span>
-              {missedQueue.length > 0 && (
-                <span className="px-1.5 py-0.2 rounded-md bg-amber-500/20 text-amber-300 font-mono text-[10px]">
-                  {missedQueue.length}
-                </span>
-              )}
+              Missed and backup{missedQueue.length > 0 ? ` (${missedQueue.length})` : ''}
             </button>
           </div>
         </div>

@@ -5279,25 +5279,26 @@ export const WorldGlobeView: React.FC<WorldGlobeViewProps> = ({
       {/* ================================================================= */}
       {!activeQuizConfig && (
         <>
-          {/* Top Search Bar */}
-          <div className="absolute top-3 left-3 right-16 sm:right-auto sm:left-4 sm:w-80 z-20 pointer-events-auto">
+          {/* Top Search Bar (Clear of desktop top nav bar and mobile Install button) */}
+          <div className="absolute top-3 md:top-16 left-3 md:left-6 right-32 sm:right-auto sm:w-80 z-20 pointer-events-auto">
             <div className="relative">
-              <div className="flex items-center gap-2 bg-slate-900/90 backdrop-blur-md border border-slate-700/80 rounded-2xl px-3.5 py-2.5 shadow-xl">
+              <div className="flex items-center gap-2.5 bg-slate-900/90 backdrop-blur-md border border-slate-800 rounded-xl px-3.5 py-2.5">
                 <Search className="w-4 h-4 text-slate-400 shrink-0" />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={handleSearchChange}
-                  placeholder="Search 197 world countries..."
-                  className="w-full bg-transparent text-sm text-slate-100 placeholder-slate-400 focus:outline-none"
+                  placeholder="Search 197 countries..."
+                  className="w-full bg-transparent text-[15px] text-slate-100 placeholder-slate-400 focus:outline-none"
                 />
                 {searchQuery && (
                   <button
+                    type="button"
                     onClick={() => {
                       setSearchQuery('');
                       setSearchResults([]);
                     }}
-                    className="text-xs text-slate-400 hover:text-white"
+                    className="atlas-sm text-slate-400 hover:text-slate-100 transition-colors duration-150 cursor-pointer"
                   >
                     Clear
                   </button>
@@ -5305,23 +5306,24 @@ export const WorldGlobeView: React.FC<WorldGlobeViewProps> = ({
               </div>
 
               {isSearching && searchResults.length > 0 && (
-                <div className="absolute top-full left-0 right-0 mt-1.5 bg-slate-900/95 border border-slate-700 rounded-2xl shadow-2xl overflow-hidden divide-y divide-slate-800 z-30">
+                <div className="absolute top-full left-0 right-0 mt-1.5 bg-slate-900/95 border border-slate-800 rounded-xl overflow-hidden divide-y divide-slate-800 z-30">
                   {searchResults.map((c) => (
                     <button
                       key={c.id}
+                      type="button"
                       onClick={() => handleSelectSearchResult(c)}
-                      className="w-full px-3.5 py-2.5 flex items-center justify-between text-left hover:bg-slate-800/80 transition-colors group"
+                      className="w-full px-3.5 py-2.5 flex items-center justify-between text-left hover:bg-slate-800/80 transition-colors duration-150 group cursor-pointer"
                     >
-                      <div className="flex items-center gap-2.5">
+                      <div className="flex items-center gap-2.5 min-w-0">
                         <CountryFlag countryCode={c.id} size="sm" />
-                        <div>
-                          <p className="text-sm font-semibold text-white group-hover:text-sky-400 transition-colors">
+                        <div className="min-w-0">
+                          <p className="atlas-body font-semibold text-slate-100 group-hover:text-sky-400 transition-colors duration-150 truncate">
                             {c.name}
                           </p>
-                          <p className="text-[11px] text-slate-400">Capital: {c.capital}</p>
+                          <p className="atlas-sm text-slate-400 truncate">Capital: {c.capital}</p>
                         </div>
                       </div>
-                      <span className="text-xs font-mono text-slate-400">{c.continent}</span>
+                      <span className="atlas-sm text-slate-400 shrink-0 pl-2">{c.continent}</span>
                     </button>
                   ))}
                 </div>
@@ -5329,49 +5331,50 @@ export const WorldGlobeView: React.FC<WorldGlobeViewProps> = ({
             </div>
           </div>
 
-          {/* Mastery Heatmap Toggle Button & 4-Tier Medal Legend on Home Globe */}
-          <div className="absolute bottom-4 left-3 z-20 pointer-events-auto flex flex-col gap-1.5">
+          {/* Mastery Heatmap Toggle & Legend on Home Globe */}
+          <div className="absolute bottom-4 left-3 md:left-6 z-20 pointer-events-auto flex flex-col gap-2">
             {showMasteryHeatmap && (
-              <div className="px-3 py-1.5 rounded-xl bg-slate-900/95 border border-slate-700/80 shadow-xl backdrop-blur-md flex items-center gap-3 text-[10px] font-bold">
-                <span className="flex items-center gap-1 text-sky-300">
-                  <span className="w-2.5 h-2.5 rounded-full bg-sky-400 inline-block" />
+              <div className="px-3.5 py-2 rounded-lg bg-slate-900/95 border border-slate-800 backdrop-blur-md flex flex-wrap items-center gap-x-3.5 gap-y-1 atlas-sm font-medium tabular-nums">
+                <span className="flex items-center gap-1.5 text-sky-300">
+                  <span className="w-2 h-2 rounded-full bg-sky-400 inline-block" />
                   Platinum 100%
                 </span>
-                <span className="flex items-center gap-1 text-amber-300">
-                  <span className="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block" />
+                <span className="flex items-center gap-1.5 text-amber-300">
+                  <span className="w-2 h-2 rounded-full bg-amber-400 inline-block" />
                   Gold 80%+
                 </span>
-                <span className="flex items-center gap-1 text-slate-300">
-                  <span className="w-2.5 h-2.5 rounded-full bg-slate-400 inline-block" />
+                <span className="flex items-center gap-1.5 text-slate-300">
+                  <span className="w-2 h-2 rounded-full bg-slate-400 inline-block" />
                   Silver 50%+
                 </span>
-                <span className="flex items-center gap-1 text-amber-600">
-                  <span className="w-2.5 h-2.5 rounded-full bg-amber-600 inline-block" />
+                <span className="flex items-center gap-1.5 text-amber-500">
+                  <span className="w-2 h-2 rounded-full bg-amber-600 inline-block" />
                   Bronze 20%+
                 </span>
               </div>
             )}
             <button
+              type="button"
               onClick={() => {
                 sounds.playTap();
                 setShowMasteryHeatmap((v) => !v);
               }}
-              className={`px-3 py-2 rounded-xl border text-xs font-bold flex items-center gap-2 shadow-xl backdrop-blur-md transition-all self-start ${
+              className={`px-3.5 py-2 rounded-lg border atlas-sm font-semibold flex items-center gap-2 backdrop-blur-md transition-colors duration-150 self-start cursor-pointer ${
                 showMasteryHeatmap
                   ? 'bg-sky-950/90 border-sky-500/60 text-sky-300'
-                  : 'bg-slate-900/90 border-slate-700/80 text-slate-300 hover:text-white'
+                  : 'bg-slate-900/90 border-slate-800 text-slate-300 hover:text-slate-100'
               }`}
-              title="Color countries on the 3D Globe by your quiz completion %"
+              title="Color countries on the 3D globe by quiz completion"
             >
-              <Award className={`w-3.5 h-3.5 ${showMasteryHeatmap ? 'text-sky-400' : 'text-amber-400'}`} />
-              <span>Mastery Heatmap: {showMasteryHeatmap ? 'ON' : 'OFF'}</span>
+              <Award className={`w-4 h-4 ${showMasteryHeatmap ? 'text-sky-400' : 'text-amber-400'}`} />
+              <span>Mastery heatmap: {showMasteryHeatmap ? 'On' : 'Off'}</span>
             </button>
           </div>
 
-          {/* Hovered Country Capsule Indicator */}
+          {/* Hovered Country Indicator */}
           {hoveredName && !selectedCountry && (
-            <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-20 pointer-events-none animate-in fade-in">
-              <div className="px-4 py-1.5 rounded-full bg-slate-900/90 border border-sky-500/50 text-white text-xs font-bold shadow-2xl backdrop-blur-md flex items-center gap-2">
+            <div className="absolute bottom-5 left-1/2 -translate-x-1/2 z-20 pointer-events-none">
+              <div className="px-4 py-1.5 rounded-lg bg-slate-900/95 border border-slate-700 text-slate-100 atlas-sm font-semibold backdrop-blur-md flex items-center gap-2">
                 <MapPin className="w-3.5 h-3.5 text-sky-400" />
                 <span>{hoveredName}</span>
               </div>
@@ -5755,34 +5758,40 @@ export const WorldGlobeView: React.FC<WorldGlobeViewProps> = ({
         </div>
       )}
 
-      {/* Zoom +, Zoom -, Reset Controls (Moved down during active quiz so they never overlap top HUD bar) */}
+      {/* Zoom +, Zoom -, Reset Controls (Clear of top desktop header and mobile Install button) */}
       <div
-        className={`absolute right-2.5 z-20 flex flex-col gap-1.5 pointer-events-auto ${
-          activeQuizConfig ? 'top-14' : 'top-3'
+        className={`absolute right-3 md:right-6 z-20 flex flex-col gap-1.5 pointer-events-auto ${
+          activeQuizConfig ? 'top-14' : 'top-14 md:top-16'
         }`}
       >
         <button
+          type="button"
           onClick={handleZoomIn}
-          className="w-9 h-9 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-slate-200 border border-slate-800 backdrop-blur-md shadow-lg flex items-center justify-center transition-all active:scale-95"
-          title="Zoom In on 3D Globe"
+          className="w-9 h-9 rounded-lg bg-slate-900/90 hover:bg-slate-800 text-slate-200 border border-slate-800 backdrop-blur-md flex items-center justify-center transition-colors duration-150 cursor-pointer"
+          title="Zoom in on 3D globe"
+          aria-label="Zoom in"
         >
           <Plus className="w-4 h-4 text-sky-400" />
         </button>
         <button
+          type="button"
           onClick={handleZoomOut}
-          className="w-9 h-9 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-slate-200 border border-slate-800 backdrop-blur-md shadow-lg flex items-center justify-center transition-all active:scale-95"
-          title="Zoom Out on 3D Globe"
+          className="w-9 h-9 rounded-lg bg-slate-900/90 hover:bg-slate-800 text-slate-200 border border-slate-800 backdrop-blur-md flex items-center justify-center transition-colors duration-150 cursor-pointer"
+          title="Zoom out on 3D globe"
+          aria-label="Zoom out"
         >
           <Minus className="w-4 h-4 text-sky-400" />
         </button>
         <button
+          type="button"
           onClick={handleReset}
-          className="w-9 h-9 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-slate-200 border border-slate-800 backdrop-blur-md shadow-lg flex items-center justify-center transition-all active:scale-95"
+          className="w-9 h-9 rounded-lg bg-slate-900/90 hover:bg-slate-800 text-slate-200 border border-slate-800 backdrop-blur-md flex items-center justify-center transition-colors duration-150 cursor-pointer"
           title={
             activeQuizConfig
-              ? 'Reset View to Show All Loaded Quiz GeoJSONs'
-              : 'Reset to Greenwich Meridian (0° Lat, 0° Lng)'
+              ? 'Reset view to show all loaded quiz regions'
+              : 'Reset to Greenwich Meridian'
           }
+          aria-label="Reset view"
         >
           <RotateCcw className="w-4 h-4 text-emerald-400" />
         </button>

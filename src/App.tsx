@@ -14,25 +14,35 @@ import { QuizPlayer } from './quiz-engine/QuizPlayer';
 import { LanguageHub } from './language-learning/LanguageHub';
 import { ProgressDashboard } from './statistics/ProgressDashboard';
 import { SettingsView, UIThemeId } from './settings/SettingsView';
-import { SplashScreen } from './components/SplashScreen';
 import { PWAInstallButton } from './pwa/PWAInstallButton';
-import { CountryInfo } from './data/countriesData';
+import { CountryInfo, COUNTRIES_DATABASE } from './data/countriesData';
 import { QuizDefinition } from './quiz-engine/quizTypes';
 import { db, initDatabaseDefaults, UserStats } from './database/db';
 import { sounds } from './utils/soundEngine';
-import { SubdivisionQuizOption } from './data/countrySubdivisionCatalog';
+import { SubdivisionQuizOption, COUNTRY_SUBDIVISION_REGISTRY } from './data/countrySubdivisionCatalog';
 
 type NavTab = 'map' | 'quizzes' | 'languages' | 'progress' | 'settings';
 
+const NAV_ITEMS: Array<{
+  id: NavTab;
+  label: string;
+  icon: React.FC<{ className?: string }>;
+}> = [
+  { id: 'map', label: 'Globe', icon: Globe2 },
+  { id: 'quizzes', label: 'Quizzes', icon: Compass },
+  { id: 'languages', label: 'Alphabets', icon: BookOpen },
+  { id: 'progress', label: 'Progress', icon: BarChart3 },
+  { id: 'settings', label: 'Settings', icon: Settings }
+];
+
 export default function App() {
-  const [showSplash, setShowSplash] = useState<boolean>(true);
   const [activeTab, setActiveTab] = useState<NavTab>('map');
   const [selectedCountry, setSelectedCountry] = useState<CountryInfo | null>(null);
   const [globeSensitivity, setGlobeSensitivity] = useState<number>(1.0);
   const [playerName, setPlayerName] = useState<string>('Alex');
   const [uiTheme, setUiTheme] = useState<UIThemeId>('slate');
   const [appTheme, setAppTheme] = useState<'dark' | 'light'>('dark');
-  const [uiAccentColor, setUiAccentColor] = useState<string>('#0ea5e9');
+  const [uiAccentColor, setUiAccentColor] = useState<string>('#2fa8cc');
 
   // Active Quiz State (for any text deck)
   const [activeQuiz, setActiveQuiz] = useState<QuizDefinition | null>(null);
@@ -57,7 +67,7 @@ export default function App() {
     if (stats) setUserStats(stats);
   };
 
-  // Initialize DB on boot
+  // Initialize DB and start background offline sync immediately on boot
   useEffect(() => {
     initDatabaseDefaults().then(async () => {
       await refreshStats();
@@ -75,10 +85,59 @@ export default function App() {
         sounds.setEnabled(settings.soundEnabled);
         sounds.setHapticsEnabled(settings.hapticsEnabled ?? true);
       }
+
+      import('./utils/offlineSync').then((m) => m.startBackgroundOfflineSync());
+
+      // Deep-linking support: ?country=BE&quiz=be-ac-all&category=areacodes
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const countryIso = (params.get('country') || '').toUpperCase().trim();
+        const quizId = (params.get('quiz') || '').trim();
+        const category = (params.get('category') || '').toLowerCase().trim();
+
+        if (countryIso && COUNTRIES_DATABASE[countryIso]) {
+          const targetCountry = COUNTRIES_DATABASE[countryIso];
+          const regEntry = COUNTRY_SUBDIVISION_REGISTRY[countryIso];
+          const quizzes = regEntry?.quizzes || [];
+          let targetOption: SubdivisionQuizOption | undefined;
+
+          if (quizId) {
+            targetOption = quizzes.find((q) => q.id.toLowerCase() === quizId.toLowerCase());
+          }
+          if (!targetOption && category) {
+            targetOption = quizzes.find((q) => q.category.toLowerCase() === category);
+          }
+          if (!targetOption && quizzes.length > 0) {
+            targetOption = quizzes[0];
+          }
+
+          const autoStart = params.get('autostart') === '1' || params.get('autostart') === 'true';
+          if (targetOption && autoStart) {
+            setActiveGlobeQuizConfig({
+              country: targetCountry,
+              quizOption: targetOption,
+              selectedGroups: [],
+              initialMode: 'quiz',
+              quizLangMode: 'english',
+              quizDifficulty: 'easy',
+              endlessRetry: false,
+              isPartialRun: false
+            });
+            setActiveTab('map');
+          } else if (targetOption) {
+            setRegionSelectorCountry(targetCountry);
+            setRegionSelectorOption(targetOption);
+          } else {
+            setSelectedCountry(targetCountry);
+          }
+        }
+      } catch (e) {
+        console.warn('Deep-link query parse warning:', e);
+      }
     });
   }, []);
 
-  // Sync light/dark theme class on root (clean standard dark or light UI)
+  // Sync light/dark theme class on root
   useEffect(() => {
     const root = document.documentElement;
     if (appTheme === 'light') {
@@ -145,9 +204,11 @@ export default function App() {
     });
   };
 
-  // Pause 3D WebGL render loop only when not on the 3D Globe tab or when splash/region modal is open
+  const isImmersiveQuiz = Boolean(activeQuiz || activeGlobeQuizConfig);
+  const isGlobeView = activeTab === 'map' && !isImmersiveQuiz;
+
+  // Pause 3D WebGL render loop only when not on the 3D Globe tab or when region modal is open
   const isGlobePaused =
-    showSplash ||
     activeTab !== 'map' ||
     !!activeQuiz ||
     !!regionSelectorCountry;
@@ -158,24 +219,66 @@ export default function App() {
       data-theme-mode={appTheme}
       className="w-full h-[100dvh] overflow-hidden flex flex-col bg-slate-950 text-slate-100"
     >
-      {/* Dark Top Framing Bar (Prevents mobile OS status popups from overlapping top buttons) */}
-      <div className="w-full h-2 bg-slate-950 border-b border-slate-900 shrink-0 z-50" />
+      {/* Desktop Single-Line Top Navigation Bar (Bleeds borderless over 3D Globe; crisp surface on content views) */}
+      {!isImmersiveQuiz && (
+        <header
+          className={`hidden md:flex items-center justify-between h-14 px-6 shrink-0 z-[125] select-none transition-colors duration-200 ${
+            isGlobeView
+              ? 'fixed top-0 inset-x-0 bg-gradient-to-b from-slate-950/85 via-slate-950/45 to-transparent'
+              : 'relative bg-slate-900 border-b border-slate-800'
+          }`}
+        >
+          {/* Prominent Brand Wordmark */}
+          <button
+            type="button"
+            onClick={() => handleNavClick('map')}
+            className="flex items-center gap-2.5 cursor-pointer group shrink-0"
+          >
+            <img
+              src="/phoenix-logo.png"
+              alt=""
+              className="w-7 h-7 object-contain"
+            />
+            <span className="font-display text-[19px] font-bold tracking-[-0.03em] text-slate-100">
+              Phoenix<span className="text-sky-400">Atlas</span>
+            </span>
+          </button>
 
-      {/* Startup Splash Screen */}
-      {showSplash && (
-        <SplashScreen
-          onFinished={() => {
-            setShowSplash(false);
-            import('./utils/offlineSync').then((m) => m.startBackgroundOfflineSync());
-          }}
-        />
+          {/* Single-Line Navigation Links */}
+          <nav aria-label="Primary navigation" className="flex items-center gap-1">
+            {NAV_ITEMS.map((item) => {
+              const Icon = item.icon;
+              const isActive = activeTab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => handleNavClick(item.id)}
+                  className={`relative px-3.5 py-2 rounded-lg text-[14px] font-medium flex items-center gap-2 transition-colors duration-150 cursor-pointer whitespace-nowrap ${
+                    isActive
+                      ? 'text-slate-100 font-semibold bg-slate-800/75'
+                      : 'text-slate-400 hover:text-slate-100 hover:bg-slate-800/40'
+                  }`}
+                >
+                  <Icon className={`w-4 h-4 ${isActive ? 'text-sky-400' : ''}`} />
+                  <span>{item.label}</span>
+                </button>
+              );
+            })}
+          </nav>
+
+          {/* Right Action */}
+          <div className="flex items-center shrink-0">
+            <PWAInstallButton />
+          </div>
+        </header>
       )}
 
-      {/* Main View Area (Full Height — No Top Header Clutter) */}
+      {/* Main View Area */}
       <main className="flex-1 relative overflow-hidden">
-        {/* Visible In-App PWA Install Button (Top-Right when not in active quiz) */}
-        {!activeQuiz && !activeGlobeQuizConfig && (
-          <div className="fixed top-3 right-3 z-[130]">
+        {/* Mobile-only Install App button on non-quiz Globe view */}
+        {!isImmersiveQuiz && (
+          <div className="md:hidden fixed top-3 right-3 z-[130]">
             <PWAInstallButton />
           </div>
         )}
@@ -268,7 +371,7 @@ export default function App() {
             }}
           />
 
-          {/* Country Information Bottom Sheet (Only when no active quiz is running) */}
+          {/* Country Information Sheet (Only when no active quiz is running) */}
           {selectedCountry && !activeGlobeQuizConfig && (
             <CountryBottomSheet
               country={selectedCountry}
@@ -279,7 +382,7 @@ export default function App() {
           )}
         </div>
 
-        {/* TAB 2: UNIVERSAL QUIZ EXPLORER (5 TOPICS x 4 SCOPES) */}
+        {/* TAB 2: UNIVERSAL QUIZ EXPLORER */}
         {activeTab === 'quizzes' && (
           <QuizCatalog
             onStartQuiz={(quiz) => setActiveQuiz(quiz)}
@@ -288,12 +391,12 @@ export default function App() {
           />
         )}
 
-        {/* TAB 3: ALPHABETS, SCRIPTS & WORLD LANGUAGE IDENTIFICATION */}
+        {/* TAB 3: ALPHABETS, SCRIPTS & WORLD LANGUAGES */}
         {activeTab === 'languages' && (
           <LanguageHub onStartGlobeQuiz={handleStartGlobeQuiz} />
         )}
 
-        {/* TAB 4: PROGRESS, DEEP STATISTICS & REVISION HUB */}
+        {/* TAB 4: PROGRESS & MASTERY */}
         {activeTab === 'progress' && (
           <ProgressDashboard
             onStartSubdivisionQuiz={handleStartSubdivisionQuiz}
@@ -318,77 +421,36 @@ export default function App() {
         )}
       </main>
 
-      {/* 5-Menu Mobile Bottom Navigation Bar (Center Globe Uniformly Contained & Slowly Fading Colors) */}
+      {/* Mobile Bottom Navigation Bar (Hidden on desktop where top nav bar handles navigation) */}
       <nav
-        aria-label="Main Navigation"
-        className="h-16 px-2 sm:px-4 border-t border-slate-800 bg-slate-900 flex items-center justify-around shrink-0 z-[120] relative select-none max-w-xl mx-auto w-full md:max-w-2xl pb-[max(0.25rem,env(safe-area-inset-bottom))]"
+        aria-label="Mobile navigation"
+        className="md:hidden h-16 px-2 border-t border-slate-800 bg-slate-900 flex items-center justify-around shrink-0 z-[120] relative select-none w-full pb-[max(0.25rem,env(safe-area-inset-bottom))]"
       >
-        {/* 1. Quizzes */}
-        <button
-          onClick={() => handleNavClick('quizzes')}
-          className={`flex-1 flex flex-col items-center justify-center min-w-[50px] py-1 transition-all ${
-            activeTab === 'quizzes' ? 'text-sky-400 font-bold' : 'text-slate-400 hover:text-slate-200'
-          }`}
-        >
-          <Compass className="w-5 h-5 mb-1" />
-          <span className="text-[10px] tracking-tight">Quizzes</span>
-        </button>
-
-        {/* 2. Alphabets */}
-        <button
-          onClick={() => handleNavClick('languages')}
-          className={`flex-1 flex flex-col items-center justify-center min-w-[50px] py-1 transition-all ${
-            activeTab === 'languages'
-              ? 'text-sky-400 font-bold'
-              : 'text-slate-400 hover:text-slate-200'
-          }`}
-        >
-          <BookOpen className="w-5 h-5 mb-1" />
-          <span className="text-[10px] tracking-tight">Alphabets</span>
-        </button>
-
-        {/* 3. Center Globe (Uniformly Contained Inside Nav — Never Half-Cut, Slowly Fading Colors) */}
-        <button
-          onClick={() => handleNavClick('map')}
-          className="flex-1 flex flex-col items-center justify-center py-1 group cursor-pointer min-w-[64px] relative"
-        >
-          <div
-            className={`w-10 h-9 rounded-xl flex items-center justify-center border globe-nav-badge transition-transform ${
-              activeTab === 'map' ? 'scale-105' : 'opacity-90 group-hover:opacity-100'
-            }`}
-          >
-            <Globe2 className="w-5 h-5" />
-          </div>
-          <span className="text-[10px] mt-0.5 font-bold tracking-tight globe-nav-label">
-            Globe
-          </span>
-        </button>
-
-        {/* 4. Progress */}
-        <button
-          onClick={() => handleNavClick('progress')}
-          className={`flex-1 flex flex-col items-center justify-center min-w-[50px] py-1 transition-all ${
-            activeTab === 'progress'
-              ? 'text-sky-400 font-bold'
-              : 'text-slate-400 hover:text-slate-200'
-          }`}
-        >
-          <BarChart3 className="w-5 h-5 mb-1" />
-          <span className="text-[10px] tracking-tight">Progress</span>
-        </button>
-
-        {/* 5. Settings */}
-        <button
-          onClick={() => handleNavClick('settings')}
-          className={`flex-1 flex flex-col items-center justify-center min-w-[50px] py-1 transition-all ${
-            activeTab === 'settings'
-              ? 'text-sky-400 font-bold'
-              : 'text-slate-400 hover:text-slate-200'
-          }`}
-        >
-          <Settings className="w-5 h-5 mb-1" />
-          <span className="text-[10px] tracking-tight">Settings</span>
-        </button>
+        {[
+          { id: 'quizzes' as NavTab, label: 'Quizzes', icon: Compass },
+          { id: 'languages' as NavTab, label: 'Alphabets', icon: BookOpen },
+          { id: 'map' as NavTab, label: 'Globe', icon: Globe2 },
+          { id: 'progress' as NavTab, label: 'Progress', icon: BarChart3 },
+          { id: 'settings' as NavTab, label: 'Settings', icon: Settings }
+        ].map((item) => {
+          const Icon = item.icon;
+          const isActive = activeTab === item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => handleNavClick(item.id)}
+              className={`flex-1 flex flex-col items-center justify-center min-w-[54px] py-1.5 rounded-lg transition-colors duration-150 ${
+                isActive
+                  ? 'text-sky-400 font-semibold'
+                  : 'text-slate-400 hover:text-slate-200'
+              }`}
+            >
+              <Icon className="w-5 h-5 mb-0.5" />
+              <span className="text-[13px] leading-none">{item.label}</span>
+            </button>
+          );
+        })}
       </nav>
     </div>
   );

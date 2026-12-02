@@ -1,5 +1,19 @@
 import React, { useEffect, useState } from 'react';
-import { X, Layers, Users, MapPin, Globe, Compass, Award, Phone, Flag, Sparkles, Building2 } from 'lucide-react';
+import {
+  X,
+  Layers,
+  Users,
+  MapPin,
+  Globe,
+  Compass,
+  Phone,
+  Flag,
+  Sparkles,
+  Building2,
+  Navigation,
+  Coins,
+  ChevronRight
+} from 'lucide-react';
 import { CountryInfo } from '../data/countriesData';
 import { CountryFlag } from '../components/CountryFlag';
 import { SubdivisionQuizOption, getCountrySubdivisions } from '../data/countrySubdivisionCatalog';
@@ -58,13 +72,13 @@ export const CountryBottomSheet: React.FC<CountryBottomSheetProps> = ({
   const currencyCodeMatch = rawCurrency.match(/\(([A-Z]{3})\)/);
   const currencyCode = currencyCodeMatch ? currencyCodeMatch[1] : rawCurrency.slice(0, 12);
 
-  // Inject Country Cities Quiz option and sort strictly: 1. Subdivisions -> 2. Area Codes -> 3. Cities -> 4. Others
+  // Inject Country Cities Quiz option and sort strictly: Subdivisions -> Area Codes -> Cities -> Others
   const citiesQuizOption: SubdivisionQuizOption | null =
     countryCities.length >= 1
       ? {
           id: `${country.id.toLowerCase()}-cities`,
           title: 'Cities',
-          description: `Pinpoint ${countryCities.length} cities & towns in ${country.name} on the 3D Globe (Easy, Normal & Hard tiers).`,
+          description: `Pinpoint ${countryCities.length} cities and towns in ${country.name} on the 3D globe.`,
           category: 'cities',
           geojsonFile: country.subdivisionFile || `/maps/subdivisions/${country.iso3?.toLowerCase() || 'bel'}_adm1.geojson`,
           levelKey: 'CITY_PIN',
@@ -78,7 +92,7 @@ export const CountryBottomSheet: React.FC<CountryBottomSheetProps> = ({
     if (q.levelKey === 'CITY_PIN' || q.category === 'cities') return 3;
     if (q.category === 'areacodes') return 2;
     if (q.category === 'extra' || q.category === 'flags') return 4;
-    return 1; // Subdivisions (adm1, adm2, adm3)
+    return 1;
   };
 
   const allQuizzes = (citiesQuizOption ? [...subdivisionQuizzes, citiesQuizOption] : [...subdivisionQuizzes]).sort(
@@ -143,122 +157,130 @@ export const CountryBottomSheet: React.FC<CountryBottomSheetProps> = ({
     }, 0);
   };
 
+  const clampedMastery = Math.max(0, Math.min(100, Math.round(computedMastery)));
+  const coreQuizCount = allQuizzes.filter((q) => q.category !== 'adm2' && q.category !== 'adm3').length;
+
   return (
-    <div className="fixed inset-x-0 bottom-16 md:bottom-auto md:top-16 md:right-4 md:left-auto md:w-[430px] z-40 bg-slate-900/95 backdrop-blur-xl border border-slate-700/80 rounded-t-3xl md:rounded-2xl shadow-2xl overflow-hidden max-h-[80dvh] md:max-h-[85vh] flex flex-col text-slate-100 animate-in slide-in-from-bottom duration-200">
+    <div className="fixed inset-x-0 bottom-16 md:bottom-auto md:top-16 md:right-4 md:left-auto md:w-[440px] z-40 bg-slate-900/95 backdrop-blur-xl border border-slate-800 rounded-t-2xl md:rounded-xl overflow-hidden max-h-[80dvh] md:max-h-[calc(100dvh-5rem)] flex flex-col text-slate-100">
       {/* Mobile Drag Handle */}
-      <div className="md:hidden pt-3 pb-1 flex justify-center cursor-grab active:cursor-grabbing">
-        <div className="w-12 h-1.5 bg-slate-600/80 rounded-full" />
+      <div className="md:hidden pt-2.5 pb-1 flex justify-center">
+        <div className="w-10 h-1 bg-slate-700 rounded-full" />
       </div>
 
-      {/* Header with National Vector Flag & Country Identity */}
-      <div className="p-4 sm:p-5 border-b border-slate-800 flex items-start justify-between gap-3">
-        <div className="flex items-center gap-3.5">
-          <CountryFlag countryCode={country.id} size="lg" className="shadow-lg border border-slate-700" />
-          <div>
-            <div className="flex items-center gap-2">
-              <h2 className="text-xl font-black tracking-tight text-white">{country.name}</h2>
-              <span className="text-xs font-mono font-bold text-sky-400">
-                · {country.id}
+      {/* Header with National Flag & Country Identity */}
+      <div className="px-5 py-4 border-b border-slate-800 flex items-start justify-between gap-3">
+        <div className="flex items-center gap-3.5 min-w-0">
+          <CountryFlag countryCode={country.id} size="lg" className="border border-slate-700 shrink-0" />
+          <div className="min-w-0">
+            <h2 className="atlas-heading text-slate-100 truncate">
+              {country.name}{' '}
+              <span className="text-[13px] font-medium text-slate-400 tabular-nums">
+                {country.id}
               </span>
-            </div>
-            <p className="text-xs text-slate-400 mt-0.5 italic">{country.nativeName}</p>
+            </h2>
+            {country.nativeName && country.nativeName !== country.name && (
+              <p className="atlas-sm text-slate-400 truncate mt-0.5">{country.nativeName}</p>
+            )}
           </div>
         </div>
         <button
+          type="button"
           onClick={onClose}
-          className="p-2 rounded-full text-slate-400 hover:text-white hover:bg-slate-800 transition-colors shrink-0"
+          className="p-2 rounded-lg text-slate-400 hover:text-slate-100 hover:bg-slate-800 transition-colors duration-150 shrink-0 cursor-pointer"
           aria-label="Close country overview"
         >
-          <X className="w-5 h-5" />
+          <X className="w-4 h-4" />
         </button>
       </div>
 
-      {/* Scrollable Intelligence Details */}
-      <div className="overflow-y-auto p-4 sm:p-5 space-y-4">
-        {/* Quick Stats Grid (6 Stat Cards including Driving Side & Currency) */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
-          <div className="p-2.5 rounded-xl bg-slate-800/60 border border-slate-700/50 flex items-center gap-2">
-            <MapPin className="w-4 h-4 text-sky-400 shrink-0" />
-            <div className="min-w-0">
-              <p className="text-slate-400 text-[10px]">Capital</p>
-              <p className="font-semibold text-white truncate">{country.capital}</p>
-            </div>
+      {/* Scrollable Country Details */}
+      <div className="overflow-y-auto divide-y divide-slate-800">
+        {/* Clean Key-Value Grid (No nested card boxes) */}
+        <dl className="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-3 px-5 py-4">
+          <div className="min-w-0">
+            <dt className="atlas-sm text-slate-400 flex items-center gap-1.5">
+              <MapPin className="w-3.5 h-3.5 text-sky-400 shrink-0" />
+              <span>Capital</span>
+            </dt>
+            <dd className="atlas-body font-semibold text-slate-100 truncate mt-0.5">
+              {country.capital}
+            </dd>
           </div>
-          <div className="p-2.5 rounded-xl bg-slate-800/60 border border-slate-700/50 flex items-center gap-2">
-            <Globe className="w-4 h-4 text-emerald-400 shrink-0" />
-            <div className="min-w-0">
-              <p className="text-slate-400 text-[10px]">Continent</p>
-              <p className="font-semibold text-white truncate">{country.continent}</p>
-            </div>
+          <div className="min-w-0">
+            <dt className="atlas-sm text-slate-400 flex items-center gap-1.5">
+              <Globe className="w-3.5 h-3.5 text-sky-400 shrink-0" />
+              <span>Continent</span>
+            </dt>
+            <dd className="atlas-body font-semibold text-slate-100 truncate mt-0.5">
+              {country.continent}
+            </dd>
           </div>
-          <div className="p-2.5 rounded-xl bg-slate-800/60 border border-slate-700/50 flex items-center gap-2">
-            <Users className="w-4 h-4 text-purple-400 shrink-0" />
-            <div className="min-w-0">
-              <p className="text-slate-400 text-[10px]">Population</p>
-              <p className="font-semibold text-white font-mono tabular-nums">
-                {(country.population / 1_000_000).toFixed(1)}M
-              </p>
-            </div>
+          <div className="min-w-0">
+            <dt className="atlas-sm text-slate-400 flex items-center gap-1.5">
+              <Users className="w-3.5 h-3.5 text-sky-400 shrink-0" />
+              <span>Population</span>
+            </dt>
+            <dd className="atlas-body font-semibold text-slate-100 tabular-nums mt-0.5">
+              {(country.population / 1_000_000).toFixed(1)}M
+            </dd>
           </div>
-          <div className="p-2.5 rounded-xl bg-slate-800/60 border border-slate-700/50 flex items-center gap-2">
-            <Compass className="w-4 h-4 text-amber-400 shrink-0" />
-            <div className="min-w-0">
-              <p className="text-slate-400 text-[10px]">Area</p>
-              <p className="font-semibold text-white font-mono tabular-nums truncate">
-                {country.areaKm2.toLocaleString()} km²
-              </p>
-            </div>
+          <div className="min-w-0">
+            <dt className="atlas-sm text-slate-400 flex items-center gap-1.5">
+              <Compass className="w-3.5 h-3.5 text-sky-400 shrink-0" />
+              <span>Area</span>
+            </dt>
+            <dd className="atlas-body font-semibold text-slate-100 tabular-nums truncate mt-0.5">
+              {country.areaKm2.toLocaleString()} km²
+            </dd>
           </div>
-          <div className="p-2.5 rounded-xl bg-slate-800/60 border border-slate-700/50 flex items-center gap-2">
-            <span className="text-sm shrink-0">🚗</span>
-            <div className="min-w-0">
-              <p className="text-slate-400 text-[10px]">Driving Side</p>
-              <p className="font-semibold text-white truncate">{isLeftDrive ? 'Left' : 'Right'}</p>
-            </div>
+          <div className="min-w-0">
+            <dt className="atlas-sm text-slate-400 flex items-center gap-1.5">
+              <Navigation className="w-3.5 h-3.5 text-sky-400 shrink-0" />
+              <span>Driving side</span>
+            </dt>
+            <dd className="atlas-body font-semibold text-slate-100 truncate mt-0.5">
+              {isLeftDrive ? 'Left' : 'Right'}
+            </dd>
           </div>
-          <div className="p-2.5 rounded-xl bg-slate-800/60 border border-slate-700/50 flex items-center gap-2">
-            <span className="text-sm shrink-0">💵</span>
-            <div className="min-w-0">
-              <p className="text-slate-400 text-[10px]">Currency</p>
-              <p className="font-semibold text-white font-mono truncate">{currencyCode}</p>
-            </div>
+          <div className="min-w-0">
+            <dt className="atlas-sm text-slate-400 flex items-center gap-1.5">
+              <Coins className="w-3.5 h-3.5 text-sky-400 shrink-0" />
+              <span>Currency</span>
+            </dt>
+            <dd className="atlas-body font-semibold text-slate-100 tabular-nums truncate mt-0.5">
+              {currencyCode}
+            </dd>
+          </div>
+        </dl>
+
+        {/* Mastery Progress Bar */}
+        <div className="px-5 py-3.5">
+          <div className="flex items-center justify-between atlas-sm mb-2">
+            <span className="font-medium text-slate-300">
+              Country mastery ({coreQuizCount} core quizzes)
+            </span>
+            <span className="font-semibold text-sky-400 tabular-nums">{clampedMastery}%</span>
+          </div>
+          <div className="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
+            <div
+              className="h-full bg-sky-400 rounded-full transition-[width] duration-300"
+              style={{ width: `${clampedMastery}%` }}
+            />
           </div>
         </div>
 
-        {/* Learning Mastery Bar */}
-        {(() => {
-          const clampedMastery = Math.max(0, Math.min(100, Math.round(computedMastery)));
-          return (
-            <div className="p-3 rounded-xl bg-slate-800/40 border border-slate-800">
-              <div className="flex items-center justify-between text-xs mb-1.5">
-                <span className="flex items-center gap-1.5 text-slate-300 font-medium">
-                  <Award className="w-3.5 h-3.5 text-amber-400" />
-                  Country Mastery (Avg of {allQuizzes.filter((q) => q.category !== 'adm2' && q.category !== 'adm3').length} Quizzes)
-                </span>
-                <span className="font-mono font-bold text-sky-400">{clampedMastery}%</span>
-              </div>
-              <div className="w-full h-2 rounded-full bg-slate-700/50 overflow-hidden">
-                <div
-                  className="h-full bg-gradient-to-r from-sky-500 to-emerald-400 rounded-full transition-all duration-500"
-                  style={{ width: `${clampedMastery}%` }}
-                />
-              </div>
-            </div>
-          );
-        })()}
-
-        {/* Dedicated Country Subdivisions, Area Codes, Cities & GeoGuessr Metas */}
-        <div className="space-y-2 pt-1">
-          <div className="flex items-center justify-between">
-            <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">
-              {country.name} 3D Globe &amp; Regional Quizzes
-            </p>
-            <span className="text-[10px] text-sky-400 font-mono">
+        {/* Regional Quizzes List */}
+        <div className="px-5 py-4">
+          <div className="flex items-center justify-between mb-2">
+            <h3 className="atlas-heading text-slate-100">
+              Quizzes in {country.name}
+            </h3>
+            <span className="atlas-sm text-slate-400 tabular-nums">
               {allQuizzes.length} available
             </span>
           </div>
 
-          <div className="space-y-2">
+          <div className="divide-y divide-slate-800/80">
             {allQuizzes.map((quizOpt) => {
               const isAreaCode = quizOpt.category === 'areacodes';
               const isFlag = quizOpt.category === 'flags';
@@ -269,11 +291,12 @@ export const CountryBottomSheet: React.FC<CountryBottomSheetProps> = ({
               return (
                 <button
                   key={quizOpt.id}
+                  type="button"
                   onClick={() => onStartSubdivisionQuiz(country, quizOpt)}
-                  className="w-full flex items-center justify-between p-3 rounded-xl bg-slate-800/80 hover:bg-slate-750 border border-slate-700/80 hover:border-sky-500/50 text-left transition-all group shadow-sm active:scale-[0.99]"
+                  className="w-full flex items-center justify-between py-3 px-2 -mx-2 rounded-lg hover:bg-slate-800/60 text-left transition-colors duration-150 group cursor-pointer"
                 >
-                  <div className="flex items-center gap-3 min-w-0 pr-2">
-                    <div className="w-8 h-8 rounded-lg bg-sky-500/15 border border-sky-500/30 flex items-center justify-center shrink-0 text-sky-400 group-hover:scale-105 transition-transform">
+                  <div className="flex items-center gap-3 min-w-0 pr-3">
+                    <div className="w-8 h-8 rounded-lg bg-slate-800/80 flex items-center justify-center shrink-0 text-sky-400">
                       {isCity ? (
                         <Building2 className="w-4 h-4 text-amber-400" />
                       ) : isAreaCode ? (
@@ -281,41 +304,32 @@ export const CountryBottomSheet: React.FC<CountryBottomSheetProps> = ({
                       ) : isFlag ? (
                         <Flag className="w-4 h-4 text-amber-400" />
                       ) : isExtra ? (
-                        <Sparkles className="w-4 h-4 text-rose-400" />
+                        <Sparkles className="w-4 h-4 text-sky-400" />
                       ) : (
                         <Layers className="w-4 h-4 text-sky-400" />
                       )}
                     </div>
                     <div className="min-w-0">
-                      <div className="flex items-center gap-2">
-                        <span className="text-xs font-bold text-white group-hover:text-sky-300 transition-colors truncate">
-                          {quizOpt.title}
-                        </span>
-                        <span className="text-[10px] text-slate-400 font-mono shrink-0">
-                          · {quizOpt.badge}
-                        </span>
-                      </div>
-                      <p className="text-[11px] text-slate-400 truncate mt-0.5">
-                        {quizOpt.description}
+                      <p className="atlas-body font-semibold text-slate-100 group-hover:text-sky-400 transition-colors duration-150 truncate">
+                        {quizOpt.title}
+                      </p>
+                      <p className="atlas-sm text-slate-400 truncate">
+                        {quizOpt.badge} · {quizOpt.targetCount} questions
                       </p>
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-1.5 shrink-0">
+                  <div className="flex items-center gap-2 shrink-0">
                     {bestPct !== null && (
                       <span
-                        className={`text-[10px] font-mono font-bold px-1.5 py-0.5 rounded border ${
-                          bestPct === 100
-                            ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
-                            : 'bg-sky-500/15 text-sky-300 border-sky-500/30'
+                        className={`atlas-sm font-semibold tabular-nums ${
+                          bestPct === 100 ? 'text-emerald-400' : 'text-sky-400'
                         }`}
                       >
                         {bestPct}%
                       </span>
                     )}
-                    <span className="text-xs font-mono font-bold text-sky-400 shrink-0">
-                      {quizOpt.targetCount} Q
-                    </span>
+                    <ChevronRight className="w-4 h-4 text-slate-500 group-hover:text-slate-200 transition-colors duration-150" />
                   </div>
                 </button>
               );
@@ -323,18 +337,18 @@ export const CountryBottomSheet: React.FC<CountryBottomSheetProps> = ({
           </div>
         </div>
 
-        {/* Interesting Geographical Notes */}
+        {/* Geographic Notes */}
         {country.facts && country.facts.length > 0 && (
-          <div className="space-y-1.5 pt-2">
-            <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Geography Notes</p>
-            <div className="space-y-1 text-xs text-slate-300">
+          <div className="px-5 py-4 space-y-2.5">
+            <h3 className="atlas-heading text-slate-100">Geographic notes</h3>
+            <ul className="space-y-2 atlas-body text-slate-300 max-w-[65ch]">
               {country.facts.map((fact, i) => (
-                <div key={i} className="p-2.5 rounded-lg bg-slate-800/30 border border-slate-800 flex items-start gap-2">
-                  <span className="text-sky-400 font-bold">·</span>
-                  <p className="leading-relaxed">{fact}</p>
-                </div>
+                <li key={i} className="flex items-start gap-2.5">
+                  <span className="text-sky-400 font-semibold mt-0.5 shrink-0">·</span>
+                  <span>{fact}</span>
+                </li>
               ))}
-            </div>
+            </ul>
           </div>
         )}
       </div>

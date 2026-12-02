@@ -1049,24 +1049,24 @@ export const COUNTRY_SUBDIVISION_REGISTRY: Record<string, CountrySubdivisionConf
     quizzes: [
       {
         id: 'ph-adm1',
-        title: 'Level 1: 18 Regions',
-        description: 'Map tap quiz for the 18 administrative regions of the Philippines.',
+        title: 'Level 1: 82 Provinces',
+        description: 'Map tap quiz for all 82 Philippine provinces across Luzon, Visayas, and Mindanao.',
         category: 'adm1',
-        geojsonFile: '/maps/subdivisions/ph_regions.geojson',
+        geojsonFile: '/maps/subdivisions/ph_provinces.geojson',
         levelKey: 'NAME_1',
-        targetCount: 18,
-        badge: 'Regions',
+        targetCount: 82,
+        badge: 'Provinces',
         color: 'sky'
       },
       {
-        id: 'ph-adm2',
-        title: 'Level 2: 81 Provinces',
-        description: 'Map tap quiz for all 81 Philippine provinces across Luzon, Visayas, and Mindanao.',
+        id: 'ph-regions',
+        title: 'Level 2: 18 Administrative Regions',
+        description: 'Map tap quiz for the 18 administrative regions of the Philippines (Ilocos, Calabarzon, Bicol, Visayas, Mindanao, NCR, CAR, BARMM...).',
         category: 'adm2',
-        geojsonFile: '/maps/subdivisions/ph_provinces.geojson',
-        levelKey: 'auto',
-        targetCount: 81,
-        badge: 'Provinces',
+        geojsonFile: '/maps/subdivisions/ph_regions.geojson',
+        levelKey: 'NAME_1',
+        targetCount: 18,
+        badge: '18 Regions',
         color: 'indigo'
       },
       {

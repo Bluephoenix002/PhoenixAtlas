@@ -869,112 +869,99 @@ export const QuizCatalog: React.FC<QuizCatalogProps> = ({
   };
 
   // ============================================================================
-  // LANDING SCREEN: 4 SQUARE CARDS (2x2 GRID) + 1 LONG DAILY TRIO RECTANGLE
+  // LANDING SCREEN: 4 CATEGORY TILES + DAILY TRIO STRIP
   // ============================================================================
   if (selectedTopic === null) {
     const squareTopics: Array<{
       id: MainTopicTab;
       title: string;
       subtitle: string;
-      badge: string;
+      meta: string;
       icon: React.FC<{ className?: string }>;
       borderClass: string;
-      iconBgClass: string;
-      textAccentClass: string;
+      iconClass: string;
     }> = [
       {
         id: 'subdivisions',
         title: 'Subdivisions',
-        subtitle: 'Countries of the World, States, Provinces, Cantons & Municipalities across 197 Countries',
-        badge: '1. Subdivisions',
+        subtitle: 'World countries, states, provinces, cantons, and municipalities across 197 nations.',
+        meta: '197 countries',
         icon: Layers,
-        borderClass: 'border-slate-800 hover:border-sky-500',
-        iconBgClass: 'bg-sky-500/15 text-sky-400 border-sky-500/30',
-        textAccentClass: 'text-sky-400'
+        borderClass: 'border-slate-800 hover:border-sky-500/70',
+        iconClass: 'text-sky-400'
       },
       {
         id: 'areacodes',
-        title: 'Area Codes',
-        subtitle: 'Telephone Area Code Prefixes (1, 2 & 3 Geographical Levels) for 76 Countries',
-        badge: '2. Area Codes',
+        title: 'Area codes',
+        subtitle: 'Telephone prefix zones across 1, 2, and 3 geographic levels for 76 countries.',
+        meta: '76 countries',
         icon: Phone,
-        borderClass: 'border-slate-800 hover:border-emerald-500',
-        iconBgClass: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30',
-        textAccentClass: 'text-emerald-400'
+        borderClass: 'border-slate-800 hover:border-emerald-500/70',
+        iconClass: 'text-emerald-400'
       },
       {
         id: 'cities',
-        title: 'Cities',
-        subtitle: 'Capitals of the World & 5-Tier Global/Regional GeoGuessr Cities with 5,000-Pt Pinpoint Scoring',
-        badge: '3. Cities & Capitals',
+        title: 'Cities and capitals',
+        subtitle: 'World capitals and 5-tier global cities with pinpoint distance scoring.',
+        meta: '5,820 cities',
         icon: Building2,
-        borderClass: 'border-slate-800 hover:border-amber-500',
-        iconBgClass: 'bg-amber-500/15 text-amber-400 border-amber-500/30',
-        textAccentClass: 'text-amber-400'
+        borderClass: 'border-slate-800 hover:border-amber-500/70',
+        iconClass: 'text-amber-400'
       },
       {
         id: 'others',
-        title: 'Others',
-        subtitle: 'Country Flags, Postal Codes, License Plates, Bin Numbers & Regional GeoGuessr Metas',
-        badge: '4. Others & Metas',
+        title: 'Flags and regional clues',
+        subtitle: 'Country flags, subdivision flags, postal codes, license plates, and regional metas.',
+        meta: 'Flags and metas',
         icon: Sparkles,
-        borderClass: 'border-slate-800 hover:border-indigo-500',
-        iconBgClass: 'bg-indigo-500/15 text-indigo-400 border-indigo-500/30',
-        textAccentClass: 'text-indigo-400'
+        borderClass: 'border-slate-800 hover:border-sky-500/70',
+        iconClass: 'text-sky-400'
       }
     ];
 
     return (
-      <div className="w-full h-full overflow-y-auto bg-slate-950 text-slate-100 select-none p-4 sm:p-6">
-        <div className="max-w-4xl mx-auto space-y-5 pb-20">
-          {/* Header */}
-          <div className="flex items-center justify-between">
-            <div>
-              <span className="text-[10px] font-mono uppercase tracking-widest text-sky-400 font-bold">
-                PhoenixAtlas 3D Globe Quiz Hub
-              </span>
-              <h1 className="text-xl sm:text-2xl font-black text-white tracking-tight mt-0.5">
-                Choose a Quiz Category
-              </h1>
-            </div>
-            <span className="text-xs font-mono text-slate-400 hidden sm:inline">
-              Subdivisions · Area Codes · Cities · Others
-            </span>
-          </div>
+      <div className="w-full h-full overflow-y-auto bg-slate-950 text-slate-100 select-none px-5 py-6 sm:px-8 sm:py-8">
+        <div className="max-w-4xl mx-auto space-y-8 pb-24">
+          {/* Header (Starts directly with H1 — zero eyebrow kickers) */}
+          <header className="space-y-1.5">
+            <h1 className="atlas-h1 text-slate-100">Choose a quiz category</h1>
+            <p className="atlas-body text-slate-400 max-w-[65ch]">
+              Practice administrative borders, telephone prefixes, world cities, flags, and daily challenges on the 3D globe.
+            </p>
+          </header>
 
-          {/* 4 Square Category Cards (2x2 Grid) */}
-          <div className="grid grid-cols-2 gap-3.5 sm:gap-5">
+          {/* 4 Category Cards (2x2 Grid) */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {squareTopics.map((card) => {
               const Icon = card.icon;
               return (
                 <button
                   key={card.id}
+                  type="button"
                   onClick={() => {
                     sounds.playTap();
                     setSelectedTopic(card.id);
                     setActiveSubScope('all');
                   }}
-                  className={`aspect-square sm:aspect-[4/3] p-4 sm:p-6 rounded-2xl bg-slate-900 border ${card.borderClass} flex flex-col justify-between text-left transition-all group active:scale-[0.99]`}
+                  className={`p-5 sm:p-6 rounded-xl bg-slate-900 border ${card.borderClass} flex flex-col justify-between gap-5 text-left transition-colors duration-200 group cursor-pointer`}
                 >
-                  <div className="flex items-start justify-between gap-2">
-                    <div
-                      className={`w-11 h-11 sm:w-14 sm:h-14 rounded-xl border flex items-center justify-center ${card.iconBgClass} group-hover:scale-105 transition-transform`}
-                    >
-                      <Icon className="w-6 h-6 sm:w-7 sm:h-7" />
+                  <div className="flex items-center justify-between gap-3">
+                    <div className={`w-10 h-10 rounded-lg bg-slate-800/80 flex items-center justify-center ${card.iconClass}`}>
+                      <Icon className="w-5 h-5" />
                     </div>
-                    <span className={`text-[10px] font-mono font-bold uppercase ${card.textAccentClass}`}>
-                      {card.badge}
+                    <span className="atlas-sm text-slate-400 tabular-nums">
+                      {card.meta}
                     </span>
                   </div>
 
-                  <div className="space-y-1">
-                    <div className="flex items-center justify-between">
-                      <h2 className="text-lg sm:text-2xl font-black text-white tracking-tight">
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <h2 className="atlas-heading text-slate-100 group-hover:text-sky-400 transition-colors duration-150">
                         {card.title}
                       </h2>
-                      <ChevronRight className="w-5 h-5 text-slate-400 group-hover:text-white group-hover:translate-x-0.5 transition-all" />
+                      <ChevronRight className="w-4 h-4 text-slate-500 group-hover:text-slate-100 group-hover:translate-x-0.5 transition-transform duration-150 shrink-0" />
                     </div>
-                    <p className="text-[11px] sm:text-xs text-slate-400 line-clamp-2 leading-relaxed">
+                    <p className="atlas-sm text-slate-400 leading-relaxed">
                       {card.subtitle}
                     </p>
                   </div>
@@ -983,78 +970,71 @@ export const QuizCatalog: React.FC<QuizCatalogProps> = ({
             })}
           </div>
 
-          {/* 1 Long Rectangular Daily Trio Banner Below the 4 Squares (Playable Once Per UTC Day!) */}
-          <div className="p-5 sm:p-6 rounded-2xl bg-slate-900 border border-slate-800 flex flex-col gap-4">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-3.5">
-                <div className="w-12 h-12 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0">
-                  <Flame className="w-6 h-6" />
-                </div>
-                <div>
-                  <span className="text-[10px] font-mono uppercase tracking-widest text-amber-400 font-bold">
-                    Daily Synchronized Challenge · {todayStr} (1 Attempt / Day)
-                  </span>
-                  <h2 className="text-lg sm:text-xl font-black text-white">
-                    Daily Trio — 3 Randomized 5-Question Globe Challenges
-                  </h2>
-                  <p className="text-xs text-slate-400">
-                    Each daily challenge can only be played once per day. Daily Cities selects 5 world cities (1 from each Tier 1–5) across 5 countries.
-                  </p>
-                </div>
+          {/* Daily Trio Section (Grouped by crisp 1px dividers — no nested card cages) */}
+          <section className="pt-6 border-t border-slate-800 space-y-4">
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <div className="space-y-1">
+                <h2 className="atlas-heading text-slate-100 flex items-center gap-2">
+                  <Flame className="w-5 h-5 text-amber-400 shrink-0" />
+                  <span>Daily trio for {todayStr}</span>
+                </h2>
+                <p className="atlas-sm text-slate-400 max-w-[65ch]">
+                  Three 5-question globe rounds synchronized daily. Each round allows one attempt per UTC day.
+                </p>
               </div>
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex items-center gap-2">
                 <button
+                  type="button"
                   onClick={() => {
                     sounds.playTap();
                     const subScore = dailyCompletedStatus.scores.subdivisions || 'Not played';
                     const acScore = dailyCompletedStatus.scores.areacodes || 'Not played';
                     const citScore = dailyCompletedStatus.scores.cities || 'Not played';
                     const shareText = [
-                      `🌐 PhoenixAtlas Daily Trio (${todayStr})`,
-                      `🏛️ Subdivisions: ${subScore}`,
-                      `📞 Area Codes: ${acScore}`,
-                      `📍 Cities: ${citScore}`
+                      `PhoenixAtlas Daily Trio (${todayStr})`,
+                      `Subdivisions: ${subScore}`,
+                      `Area Codes: ${acScore}`,
+                      `Cities: ${citScore}`
                     ].join('\n');
                     if (navigator.clipboard && navigator.clipboard.writeText) {
                       navigator.clipboard.writeText(shareText).catch(() => {});
                     }
                   }}
-                  className="px-3.5 py-2 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-700 text-slate-200 text-xs font-bold transition-all"
-                  title="Copy your Daily Trio Scorecard to share with friends"
+                  className="px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-200 atlas-sm font-medium transition-colors duration-150 cursor-pointer"
                 >
-                  Copy Daily Scorecard
+                  Copy scorecard
                 </button>
                 <button
+                  type="button"
                   onClick={() => {
                     sounds.playTap();
                     setSelectedTopic('daily');
                   }}
-                  className="px-4 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 text-xs font-bold transition-all"
+                  className="px-3.5 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white atlas-sm font-semibold transition-colors duration-150 cursor-pointer"
                 >
-                  Open Full Daily View →
+                  Open daily view
                 </button>
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-              {/* Daily #1: Subdivisions */}
+            <div className="divide-y sm:divide-y-0 sm:divide-x divide-slate-800 border border-slate-800 rounded-xl bg-slate-900 grid grid-cols-1 sm:grid-cols-3 overflow-hidden">
+              {/* Daily Subdivisions */}
               <button
+                type="button"
                 disabled={dailyCompletedStatus.subdivisions}
                 onClick={() => handleStartDailyGlobe('subdivisions')}
-                className={`p-3.5 rounded-2xl border flex items-center justify-between text-left transition-all ${
+                className={`p-4 flex items-center justify-between text-left transition-colors duration-150 ${
                   dailyCompletedStatus.subdivisions
-                    ? 'bg-slate-950/50 border-emerald-500/40 opacity-80 cursor-not-allowed'
-                    : 'bg-slate-950/80 hover:bg-slate-900 border-slate-800 hover:border-sky-500/50'
+                    ? 'opacity-70 cursor-not-allowed'
+                    : 'hover:bg-slate-800/60 cursor-pointer'
                 }`}
               >
-                <div>
-                  <span className="text-[10px] font-mono font-bold text-sky-400 uppercase">
-                    Daily #1 · 5 Subdivisions
-                  </span>
-                  <p className="text-xs font-bold text-white mt-0.5">
+                <div className="min-w-0 pr-2">
+                  <p className="atlas-body font-semibold text-slate-100">Subdivisions</p>
+                  <p className="atlas-sm text-slate-400 tabular-nums mt-0.5">
                     {dailyCompletedStatus.subdivisions
-                      ? `✓ Completed Today ${dailyCompletedStatus.scores.subdivisions ? `(${dailyCompletedStatus.scores.subdivisions})` : ''}`
-                      : 'Play Daily Subdivisions (5 Q)'}
+                      ? `Completed${dailyCompletedStatus.scores.subdivisions ? ` (${dailyCompletedStatus.scores.subdivisions})` : ''}`
+                      : '5 questions across 5 countries'}
                   </p>
                 </div>
                 {dailyCompletedStatus.subdivisions ? (
@@ -1064,24 +1044,23 @@ export const QuizCatalog: React.FC<QuizCatalogProps> = ({
                 )}
               </button>
 
-              {/* Daily #2: Area Codes */}
+              {/* Daily Area Codes */}
               <button
+                type="button"
                 disabled={dailyCompletedStatus.areacodes}
                 onClick={() => handleStartDailyGlobe('areacodes')}
-                className={`p-3.5 rounded-2xl border flex items-center justify-between text-left transition-all ${
+                className={`p-4 flex items-center justify-between text-left transition-colors duration-150 ${
                   dailyCompletedStatus.areacodes
-                    ? 'bg-slate-950/50 border-emerald-500/40 opacity-80 cursor-not-allowed'
-                    : 'bg-slate-950/80 hover:bg-slate-900 border-slate-800 hover:border-emerald-500/50'
+                    ? 'opacity-70 cursor-not-allowed'
+                    : 'hover:bg-slate-800/60 cursor-pointer'
                 }`}
               >
-                <div>
-                  <span className="text-[10px] font-mono font-bold text-emerald-400 uppercase">
-                    Daily #2 · 5 Area Codes
-                  </span>
-                  <p className="text-xs font-bold text-white mt-0.5">
+                <div className="min-w-0 pr-2">
+                  <p className="atlas-body font-semibold text-slate-100">Area codes</p>
+                  <p className="atlas-sm text-slate-400 tabular-nums mt-0.5">
                     {dailyCompletedStatus.areacodes
-                      ? `✓ Completed Today ${dailyCompletedStatus.scores.areacodes ? `(${dailyCompletedStatus.scores.areacodes})` : ''}`
-                      : 'Play Daily Area Codes (5 Q)'}
+                      ? `Completed${dailyCompletedStatus.scores.areacodes ? ` (${dailyCompletedStatus.scores.areacodes})` : ''}`
+                      : '5 questions across 5 countries'}
                   </p>
                 </div>
                 {dailyCompletedStatus.areacodes ? (
@@ -1091,24 +1070,23 @@ export const QuizCatalog: React.FC<QuizCatalogProps> = ({
                 )}
               </button>
 
-              {/* Daily #3: Cities */}
+              {/* Daily Cities */}
               <button
+                type="button"
                 disabled={dailyCompletedStatus.cities}
                 onClick={() => handleStartDailyGlobe('cities')}
-                className={`p-3.5 rounded-2xl border flex items-center justify-between text-left transition-all ${
+                className={`p-4 flex items-center justify-between text-left transition-colors duration-150 ${
                   dailyCompletedStatus.cities
-                    ? 'bg-slate-950/50 border-emerald-500/40 opacity-80 cursor-not-allowed'
-                    : 'bg-slate-950/80 hover:bg-slate-900 border-slate-800 hover:border-amber-500/50'
+                    ? 'opacity-70 cursor-not-allowed'
+                    : 'hover:bg-slate-800/60 cursor-pointer'
                 }`}
               >
-                <div>
-                  <span className="text-[10px] font-mono font-bold text-amber-400 uppercase">
-                    Daily #3 · 5 Cities (Tier 1 &amp; 2)
-                  </span>
-                  <p className="text-xs font-bold text-white mt-0.5">
+                <div className="min-w-0 pr-2">
+                  <p className="atlas-body font-semibold text-slate-100">Cities</p>
+                  <p className="atlas-sm text-slate-400 tabular-nums mt-0.5">
                     {dailyCompletedStatus.cities
-                      ? `✓ Completed Today ${dailyCompletedStatus.scores.cities ? `(${dailyCompletedStatus.scores.cities})` : ''}`
-                      : 'Play Daily Cities (5 Q)'}
+                      ? `Completed${dailyCompletedStatus.scores.cities ? ` (${dailyCompletedStatus.scores.cities})` : ''}`
+                      : '5 cities from tiers 1 and 2'}
                   </p>
                 </div>
                 {dailyCompletedStatus.cities ? (
@@ -1118,7 +1096,7 @@ export const QuizCatalog: React.FC<QuizCatalogProps> = ({
                 )}
               </button>
             </div>
-          </div>
+          </section>
         </div>
       </div>
     );
@@ -1126,38 +1104,40 @@ export const QuizCatalog: React.FC<QuizCatalogProps> = ({
 
   const topicLabels: Record<MainTopicTab, string> = {
     subdivisions: 'Subdivisions',
-    areacodes: 'Area Codes',
-    cities: 'Cities & Capitals',
-    others: 'Others & Regional Metas',
-    daily: 'Daily Trio'
+    areacodes: 'Area codes',
+    cities: 'Cities and capitals',
+    others: 'Flags and regional clues',
+    daily: 'Daily trio'
   };
 
   return (
     <div className="w-full h-full flex flex-col bg-slate-950 text-slate-100 select-none overflow-hidden">
       {/* Clean Single Top Bar: Back Button + Topic Name + 4 Scope Tabs (All | World | Continents | Custom) */}
-      <div className="px-3 sm:px-5 py-3 border-b border-slate-800/80 bg-slate-900/95 backdrop-blur-md flex flex-wrap items-center justify-between gap-2.5 shrink-0">
-        <div className="flex items-center gap-2.5">
+      <div className="px-4 sm:px-6 py-3 border-b border-slate-800 bg-slate-900 flex flex-wrap items-center justify-between gap-3 shrink-0">
+        <div className="flex items-center gap-3">
           <button
+            type="button"
             onClick={() => {
               sounds.playTap();
               setSelectedTopic(null);
             }}
-            className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-bold flex items-center gap-1.5 transition-all"
+            className="px-3 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-800 text-slate-200 atlas-sm font-semibold flex items-center gap-1.5 transition-colors duration-150 cursor-pointer"
           >
-            <ArrowLeft className="w-3.5 h-3.5 text-sky-400" />
+            <ArrowLeft className="w-4 h-4 text-sky-400" />
             <span>Categories</span>
           </button>
-          <div className="flex items-center gap-2">
-            <Compass className="w-4 h-4 text-sky-400 shrink-0 hidden sm:inline" />
-            <h1 className="text-sm sm:text-base font-black text-white tracking-tight">
-              {topicLabels[selectedTopic]}
-            </h1>
-          </div>
+          <h1 className="atlas-heading text-slate-100">
+            {topicLabels[selectedTopic]}
+          </h1>
         </div>
 
-        {/* Single Row of 4 Scope Tabs: All | World | Continents | Custom */}
+        {/* Connected Segmented Scope Control */}
         {selectedTopic !== 'daily' && (
-          <div className="flex items-center gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800 overflow-x-auto no-scrollbar">
+          <div
+            role="tablist"
+            aria-label="Quiz scope"
+            className="inline-flex items-center gap-0.5 bg-slate-950 p-1 rounded-lg border border-slate-800 overflow-x-auto no-scrollbar"
+          >
             {[
               { id: 'all', label: 'All' },
               { id: 'world', label: 'World' },
@@ -1166,14 +1146,17 @@ export const QuizCatalog: React.FC<QuizCatalogProps> = ({
             ].map((sub) => (
               <button
                 key={sub.id}
+                type="button"
+                role="tab"
+                aria-selected={activeSubScope === sub.id}
                 onClick={() => {
                   sounds.playTap();
                   setActiveSubScope(sub.id as SubScopeTab);
                 }}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-all ${
+                className={`px-3 py-1.5 rounded-md atlas-sm font-semibold whitespace-nowrap transition-colors duration-150 cursor-pointer ${
                   activeSubScope === sub.id
-                    ? 'bg-sky-500 text-slate-950 shadow'
-                    : 'text-slate-400 hover:text-slate-200'
+                    ? 'bg-sky-600 text-white'
+                    : 'text-slate-400 hover:text-slate-100'
                 }`}
               >
                 {sub.label}
@@ -1193,131 +1176,120 @@ export const QuizCatalog: React.FC<QuizCatalogProps> = ({
         {/* DAILY TRIO PAGE (LOCKED AFTER 1 PLAY PER UTC DAY)            */}
         {/* ============================================================ */}
         {selectedTopic === 'daily' && (
-          <div className="space-y-4">
-            <div className="p-5 rounded-3xl bg-slate-900 border border-amber-500/40 flex flex-wrap items-center justify-between gap-4 shadow-xl">
-              <div>
-                <span className="text-[10px] font-mono uppercase tracking-widest text-amber-400 font-bold">
-                  UTC Daily Seed: {todayStr} · 1 Attempt Per Day
-                </span>
-                <h2 className="text-xl font-black text-white mt-0.5">
-                  Daily Trio — 3D Globe Challenges (5 Questions Each)
-                </h2>
-                <p className="text-xs text-slate-400 mt-0.5">
-                  Each daily challenge asks 5 randomized questions from 5 distinct countries on the 3D Globe and locks until tomorrow (00:00 UTC) once completed.
-                </p>
-              </div>
+          <div className="space-y-6">
+            <div className="pb-4 border-b border-slate-800 space-y-1">
+              <h2 className="atlas-h1 text-slate-100">
+                Daily trio for {todayStr}
+              </h2>
+              <p className="atlas-body text-slate-400 max-w-[65ch]">
+                Each round picks 5 questions across 5 distinct countries on the 3D globe and resets at 00:00 UTC.
+              </p>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div className="p-5 rounded-2xl bg-slate-900 border border-slate-800 flex flex-col justify-between space-y-4 shadow-lg">
-                <div>
-                  <span className="text-xs font-bold text-sky-400 uppercase font-mono">
-                    Daily Challenge #1 · 5 Questions
-                  </span>
-                  <h3 className="text-lg font-black text-white mt-1">Daily Subdivisions</h3>
-                  <p className="text-xs text-slate-400 mt-1">
-                    Find 5 randomized first-level states &amp; provinces across 5 distinct countries on the 3D Globe.
+              <div className="p-5 rounded-xl bg-slate-900 border border-slate-800 flex flex-col justify-between space-y-5">
+                <div className="space-y-1.5">
+                  <h3 className="atlas-heading text-slate-100">Daily subdivisions</h3>
+                  <p className="atlas-sm text-slate-400 leading-relaxed">
+                    Locate 5 first-level states or provinces across 5 distinct countries on the 3D globe.
                   </p>
                 </div>
                 <button
+                  type="button"
                   disabled={dailyCompletedStatus.subdivisions}
                   onClick={() => handleStartDailyGlobe('subdivisions')}
-                  className={`w-full py-3 rounded-xl font-black text-xs flex items-center justify-center gap-1.5 shadow-lg ${
+                  className={`w-full py-2.5 rounded-lg font-semibold atlas-sm flex items-center justify-center gap-2 transition-colors duration-150 ${
                     dailyCompletedStatus.subdivisions
                       ? 'bg-slate-800 text-emerald-400 border border-emerald-500/40 cursor-not-allowed'
-                      : 'bg-sky-600 hover:bg-sky-500 text-white'
+                      : 'bg-sky-600 hover:bg-sky-500 text-white cursor-pointer'
                   }`}
                 >
                   {dailyCompletedStatus.subdivisions ? (
                     <>
                       <Lock className="w-3.5 h-3.5" />
                       <span>
-                        Completed Today{' '}
+                        Completed today
                         {dailyCompletedStatus.scores.subdivisions
-                          ? `(${dailyCompletedStatus.scores.subdivisions})`
+                          ? ` (${dailyCompletedStatus.scores.subdivisions})`
                           : ''}
                       </span>
                     </>
                   ) : (
                     <>
                       <Play className="w-3.5 h-3.5 fill-current" />
-                      <span>Play Daily Subdivisions (5 Q)</span>
+                      <span>Play 5 questions</span>
                     </>
                   )}
                 </button>
               </div>
 
-              <div className="p-5 rounded-2xl bg-slate-900 border border-slate-800 flex flex-col justify-between space-y-4 shadow-lg">
-                <div>
-                  <span className="text-xs font-bold text-emerald-400 uppercase font-mono">
-                    Daily Challenge #2 · 5 Questions
-                  </span>
-                  <h3 className="text-lg font-black text-white mt-1">Daily Area Codes</h3>
-                  <p className="text-xs text-slate-400 mt-1">
-                    Locate 5 randomized telephone area codes across 5 distinct countries on the 3D Globe.
+              <div className="p-5 rounded-xl bg-slate-900 border border-slate-800 flex flex-col justify-between space-y-5">
+                <div className="space-y-1.5">
+                  <h3 className="atlas-heading text-slate-100">Daily area codes</h3>
+                  <p className="atlas-sm text-slate-400 leading-relaxed">
+                    Locate 5 telephone area codes across 5 distinct countries on the 3D globe.
                   </p>
                 </div>
                 <button
+                  type="button"
                   disabled={dailyCompletedStatus.areacodes}
                   onClick={() => handleStartDailyGlobe('areacodes')}
-                  className={`w-full py-3 rounded-xl font-black text-xs flex items-center justify-center gap-1.5 shadow-lg ${
+                  className={`w-full py-2.5 rounded-lg font-semibold atlas-sm flex items-center justify-center gap-2 transition-colors duration-150 ${
                     dailyCompletedStatus.areacodes
                       ? 'bg-slate-800 text-emerald-400 border border-emerald-500/40 cursor-not-allowed'
-                      : 'bg-emerald-600 hover:bg-emerald-500 text-white'
+                      : 'bg-sky-600 hover:bg-sky-500 text-white cursor-pointer'
                   }`}
                 >
                   {dailyCompletedStatus.areacodes ? (
                     <>
                       <Lock className="w-3.5 h-3.5" />
                       <span>
-                        Completed Today{' '}
+                        Completed today
                         {dailyCompletedStatus.scores.areacodes
-                          ? `(${dailyCompletedStatus.scores.areacodes})`
+                          ? ` (${dailyCompletedStatus.scores.areacodes})`
                           : ''}
                       </span>
                     </>
                   ) : (
                     <>
                       <Play className="w-3.5 h-3.5 fill-current" />
-                      <span>Play Daily Area Codes (5 Q)</span>
+                      <span>Play 5 questions</span>
                     </>
                   )}
                 </button>
               </div>
 
-              <div className="p-5 rounded-2xl bg-slate-900 border border-slate-800 flex flex-col justify-between space-y-4 shadow-lg">
-                <div>
-                  <span className="text-xs font-bold text-amber-400 uppercase font-mono">
-                    Daily Challenge #3 · 5 Questions (Tier 1 &amp; 2)
-                  </span>
-                  <h3 className="text-lg font-black text-white mt-1">Daily Cities</h3>
-                  <p className="text-xs text-slate-400 mt-1">
-                    Pinpoint 5 randomized Tier 1 (Capital/Major) &amp; Tier 2 (Regional Hub) cities from 5 distinct countries on the 3D Globe.
+              <div className="p-5 rounded-xl bg-slate-900 border border-slate-800 flex flex-col justify-between space-y-5">
+                <div className="space-y-1.5">
+                  <h3 className="atlas-heading text-slate-100">Daily cities</h3>
+                  <p className="atlas-sm text-slate-400 leading-relaxed">
+                    Pinpoint 5 major and regional hub cities from 5 distinct countries on the 3D globe.
                   </p>
                 </div>
                 <button
+                  type="button"
                   disabled={dailyCompletedStatus.cities}
                   onClick={() => handleStartDailyGlobe('cities')}
-                  className={`w-full py-3 rounded-xl font-black text-xs flex items-center justify-center gap-1.5 shadow-lg ${
+                  className={`w-full py-2.5 rounded-lg font-semibold atlas-sm flex items-center justify-center gap-2 transition-colors duration-150 ${
                     dailyCompletedStatus.cities
                       ? 'bg-slate-800 text-emerald-400 border border-emerald-500/40 cursor-not-allowed'
-                      : 'bg-amber-500 hover:bg-amber-400 text-slate-950'
+                      : 'bg-sky-600 hover:bg-sky-500 text-white cursor-pointer'
                   }`}
                 >
                   {dailyCompletedStatus.cities ? (
                     <>
                       <Lock className="w-3.5 h-3.5" />
                       <span>
-                        Completed Today{' '}
+                        Completed today
                         {dailyCompletedStatus.scores.cities
-                          ? `(${dailyCompletedStatus.scores.cities})`
+                          ? ` (${dailyCompletedStatus.scores.cities})`
                           : ''}
                       </span>
                     </>
                   ) : (
                     <>
                       <Play className="w-3.5 h-3.5 fill-current" />
-                      <span>Play Daily Cities (5 Q)</span>
+                      <span>Play 5 questions</span>
                     </>
                   )}
                 </button>

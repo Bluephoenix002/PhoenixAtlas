@@ -748,48 +748,51 @@ export const LanguageHub: React.FC<LanguageHubProps> = ({ onStartGlobeQuiz }) =>
       {/* Top Section Switcher Bar — hidden when drilling a specific script or playing Quick Text Guesser */}
       {((hubSection === 'scripts' && showScriptOverview) ||
         (hubSection === 'world-languages' && !isPlayingTextGuesser)) && (
-        <div className="px-4 py-3 border-b border-slate-800/80 bg-slate-900/95 backdrop-blur-md flex flex-wrap items-center justify-between gap-3 shrink-0">
-          <div className="flex items-center gap-2">
-            <BookOpen className="w-5 h-5 text-sky-400 shrink-0" />
-            <div>
-              <h1 className="text-sm sm:text-base font-black text-white tracking-tight uppercase">
-                {hubSection === 'scripts'
-                  ? 'World Writing Systems & Alphabets (A–Z)'
-                  : 'World Languages, Country Overview & Dialects'}
-              </h1>
-            </div>
-          </div>
+        <div className="px-5 sm:px-6 py-3.5 border-b border-slate-800 bg-slate-900 flex flex-wrap items-center justify-between gap-3 shrink-0">
+          <h1 className="atlas-heading text-slate-100">
+            {hubSection === 'scripts'
+              ? 'Writing systems and alphabets'
+              : 'World languages and dialects'}
+          </h1>
 
-          {/* Main Section Switcher */}
-          <div className="flex items-center gap-1.5 flex-wrap">
-            <div className="flex items-center gap-1 p-1 bg-slate-800/90 rounded-xl border border-slate-700/60 text-xs">
-              <button
-                onClick={() => {
-                  sounds.playTap();
-                  setHubSection('scripts');
-                }}
-                className={`px-3 py-1.5 rounded-lg font-bold transition-colors ${
-                  hubSection === 'scripts'
-                    ? 'bg-sky-600 text-white shadow-sm'
-                    : 'text-slate-400 hover:text-white'
-                }`}
-              >
-                Alphabets &amp; Scripts
-              </button>
-              <button
-                onClick={() => {
-                  sounds.playTap();
-                  setHubSection('world-languages');
-                }}
-                className={`px-3 py-1.5 rounded-lg font-bold transition-colors ${
-                  hubSection === 'world-languages'
-                    ? 'bg-amber-500 text-slate-950 shadow-sm'
-                    : 'text-slate-400 hover:text-white'
-                }`}
-              >
-                World Languages
-              </button>
-            </div>
+          {/* Connected Segmented Switcher */}
+          <div
+            role="tablist"
+            aria-label="Language hub sections"
+            className="inline-flex items-center gap-0.5 p-1 bg-slate-950 rounded-lg border border-slate-800"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={hubSection === 'scripts'}
+              onClick={() => {
+                sounds.playTap();
+                setHubSection('scripts');
+              }}
+              className={`px-3.5 py-1.5 rounded-md atlas-sm font-semibold transition-colors duration-150 cursor-pointer ${
+                hubSection === 'scripts'
+                  ? 'bg-sky-600 text-white'
+                  : 'text-slate-400 hover:text-slate-100'
+              }`}
+            >
+              Alphabets and scripts
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={hubSection === 'world-languages'}
+              onClick={() => {
+                sounds.playTap();
+                setHubSection('world-languages');
+              }}
+              className={`px-3.5 py-1.5 rounded-md atlas-sm font-semibold transition-colors duration-150 cursor-pointer ${
+                hubSection === 'world-languages'
+                  ? 'bg-sky-600 text-white'
+                  : 'text-slate-400 hover:text-slate-100'
+              }`}
+            >
+              World languages
+            </button>
           </div>
         </div>
       )}
@@ -800,20 +803,18 @@ export const LanguageHub: React.FC<LanguageHubProps> = ({ onStartGlobeQuiz }) =>
       {hubSection === 'scripts' && showScriptOverview && (
         <div
           ref={scrollContainerRef}
-          className="flex-1 overflow-y-auto overflow-x-hidden p-4 sm:p-6 max-w-6xl mx-auto w-full pb-28 space-y-5"
+          className="flex-1 overflow-y-auto overflow-x-hidden px-5 py-6 sm:px-8 sm:py-8 max-w-6xl mx-auto w-full pb-28 space-y-6"
         >
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 className="text-base sm:text-lg font-black text-white">
-                Select a Writing System to Study &amp; Train
-              </h2>
-              <p className="text-xs text-slate-400">
-                Every script includes progressive vowel/consonant/trap tabs, a 1-row active typing trainer, and 100+ real native-script districts &amp; cities.
-              </p>
-            </div>
+          <div className="space-y-1">
+            <h2 className="atlas-h1 text-slate-100">
+              Study a writing system
+            </h2>
+            <p className="atlas-body text-slate-400 max-w-[65ch]">
+              Each script includes character breakdowns, a typing trainer, and real place names in native script.
+            </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {orderedScripts.map((s) => {
               const previewChars = s.characters
                 .slice(0, 5)
@@ -822,6 +823,7 @@ export const LanguageHub: React.FC<LanguageHubProps> = ({ onStartGlobeQuiz }) =>
               return (
                 <button
                   key={s.id}
+                  type="button"
                   onClick={() => {
                     sounds.playTap();
                     setSelectedScriptId(s.id);
@@ -830,23 +832,23 @@ export const LanguageHub: React.FC<LanguageHubProps> = ({ onStartGlobeQuiz }) =>
                     resetLetterTrainer();
                     resetCityTrainer();
                   }}
-                  className="text-left p-4 rounded-2xl bg-slate-900/90 hover:bg-slate-800/90 border border-slate-800 hover:border-sky-500/60 transition-all shadow-lg flex flex-col justify-between gap-3 group"
+                  className="text-left p-5 rounded-xl bg-slate-900 hover:bg-slate-800/80 border border-slate-800 hover:border-sky-500/60 transition-colors duration-200 flex flex-col justify-between gap-4 group cursor-pointer"
                 >
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-sm sm:text-base font-black text-white group-hover:text-sky-300 transition-colors">
+                  <div className="space-y-3">
+                    <div className="flex items-baseline justify-between gap-2">
+                      <span className="atlas-heading text-slate-100 group-hover:text-sky-400 transition-colors duration-150">
                         {s.name}
                       </span>
-                      <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded-md bg-slate-800 text-sky-400 border border-slate-700">
+                      <span className="atlas-sm text-slate-400 shrink-0">
                         {s.type}
                       </span>
                     </div>
 
-                    <div className="p-2.5 rounded-xl bg-slate-950 border border-slate-800/80 text-xl font-bold text-amber-300 tracking-wider text-center font-sans">
+                    <div className="py-3 px-2 rounded-lg bg-slate-950/80 text-xl font-semibold text-amber-300 tracking-wider text-center">
                       {previewChars}
                     </div>
 
-                    <p className="text-xs text-slate-400 line-clamp-2 leading-relaxed">
+                    <p className="atlas-sm text-slate-400 line-clamp-2 leading-relaxed">
                       {s.description}
                     </p>
                   </div>
